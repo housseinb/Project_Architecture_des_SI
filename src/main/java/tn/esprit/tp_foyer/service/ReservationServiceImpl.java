@@ -2,9 +2,14 @@ package tn.esprit.tp_foyer.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import tn.esprit.tp_foyer.domain.Client;
 import tn.esprit.tp_foyer.domain.Reservation;
+import tn.esprit.tp_foyer.domain.Vehicule;
 import tn.esprit.tp_foyer.exception.ResourceNotFoundException;
+import tn.esprit.tp_foyer.repository.IClientRepository;
 import tn.esprit.tp_foyer.repository.IReservationRepository;
+import tn.esprit.tp_foyer.repository.IVehiculeRepository;
+import tn.esprit.tp_foyer.web.dto.ReservationRequestDTO;
 
 import java.util.List;
 
@@ -13,6 +18,8 @@ import java.util.List;
 public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
+    private final IVehiculeRepository vehiculeRepository;
+    private final IClientRepository clientRepository;
 
     @Override
     public Reservation create(Reservation reservation) {
@@ -21,6 +28,11 @@ public class ReservationServiceImpl implements IReservationService {
         }
         validate(reservation);
         return reservationRepository.save(reservation);
+    }
+
+    @Override
+    public Reservation create(ReservationRequestDTO dto) {
+        return create(toEntity(dto));
     }
 
     @Override
@@ -47,6 +59,11 @@ public class ReservationServiceImpl implements IReservationService {
     }
 
     @Override
+    public Reservation update(Long id, ReservationRequestDTO dto) {
+        return update(id, toEntity(dto));
+    }
+
+    @Override
     public void deleteById(Long id) {
         if (!reservationRepository.existsById(id)) {
             throw new ResourceNotFoundException("Réservation", id);
@@ -60,5 +77,20 @@ public class ReservationServiceImpl implements IReservationService {
                 || reservation.getDateFin().isBefore(reservation.getDateDebut())) {
             throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début");
         }
+    }
+
+    private Reservation toEntity(ReservationRequestDTO dto) {
+        Vehicule vehicule = vehiculeRepository.findById(dto.getIdVehicule())
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule", dto.getIdVehicule()));
+        Client client = clientRepository.findById(dto.getIdClient())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", dto.getIdClient()));
+
+        Reservation reservation = new Reservation();
+        reservation.setDateDebut(dto.getDateDebut());
+        reservation.setDateFin(dto.getDateFin());
+        reservation.setStatut(dto.getStatut());
+        reservation.setVehicule(vehicule);
+        reservation.setClient(client);
+        return reservation;
     }
 }

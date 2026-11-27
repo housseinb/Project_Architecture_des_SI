@@ -9,7 +9,8 @@ import tn.esprit.tp_foyer.domain.Vehicule;
 import tn.esprit.tp_foyer.repository.IMaintenanceRepository;
 import tn.esprit.tp_foyer.repository.IVehiculeRepository;
 import tn.esprit.tp_foyer.web.dto.MaintenanceDTO;
-import tn.esprit.tp_foyer.web.mapper.MaintenanceMapper;
+import tn.esprit.tp_foyer.web.dto.MaintenanceRechercheDTO;
+import tn.esprit.tp_foyer.web.mapper.IMapper;
 
 import java.util.List;
 
@@ -19,7 +20,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
 
     private final IMaintenanceRepository maintenanceRepository;
     private final IVehiculeRepository vehiculeRepository;
-    private final MaintenanceMapper maintenanceMapper;
+    private final IMapper mapper;
 
     @Override
     public Maintenance create(Maintenance maintenance) {
@@ -42,6 +43,14 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     }
 
     @Override
+    public List<MaintenanceRechercheDTO> findMaintenancesByIdVehicule(Long idVehicule) {
+        if (!vehiculeRepository.existsById(idVehicule)) {
+            throw new ResourceNotFoundException("Véhicule", idVehicule);
+        }
+        return maintenanceRepository.findMaintenancesByIdVehicule(idVehicule);
+    }
+
+    @Override
     public Maintenance update(Long id, Maintenance maintenance) {
         validate(maintenance);
         Maintenance existing = findById(id);
@@ -53,17 +62,16 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     }
 
     @Override
+    public Maintenance update(Long id, MaintenanceDTO dto) {
+        Maintenance maintenance = toEntity(dto);
+        return update(id, maintenance);
+    }
+
+    @Override
     @Transactional
     public MaintenanceDTO affecterMaintenanceAVehicule(MaintenanceDTO dto) {
-        Vehicule vehicule = vehiculeRepository.findById(dto.getIdVehicule())
-                .orElseThrow(() -> new ResourceNotFoundException("Véhicule", dto.getIdVehicule()));
-        Maintenance maintenance = Maintenance.builder()
-                .dateDebut(dto.getDateDebut())
-                .dateFin(dto.getDateFin())
-                .description(dto.getDescription())
-                .vehicule(vehicule)
-                .build();
-        return maintenanceMapper.toDto(maintenanceRepository.save(maintenance));
+        Maintenance maintenance = toEntity(dto);
+        return mapper.toDto(maintenanceRepository.save(maintenance));
     }
 
     @Override
@@ -79,5 +87,17 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
                 || (maintenance.getDateFin() != null && maintenance.getDateFin().isBefore(maintenance.getDateDebut()))) {
             throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début");
         }
+    }
+
+    private Maintenance toEntity(MaintenanceDTO dto) {
+        Vehicule vehicule = vehiculeRepository.findById(dto.getIdVehicule())
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule", dto.getIdVehicule()));
+
+        Maintenance maintenance = new Maintenance();
+        maintenance.setDateDebut(dto.getDateDebut());
+        maintenance.setDateFin(dto.getDateFin());
+        maintenance.setDescription(dto.getDescription());
+        maintenance.setVehicule(vehicule);
+        return maintenance;
     }
 }

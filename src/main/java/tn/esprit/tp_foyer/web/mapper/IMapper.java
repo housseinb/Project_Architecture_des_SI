@@ -3,13 +3,22 @@ package tn.esprit.tp_foyer.web.mapper;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import tn.esprit.tp_foyer.domain.Equipement;
+import tn.esprit.tp_foyer.domain.Maintenance;
 import tn.esprit.tp_foyer.domain.Vehicule;
+import tn.esprit.tp_foyer.web.dto.MaintenanceDTO;
 import tn.esprit.tp_foyer.web.dto.VehiculeEquipementDTO;
 
-import java.util.List;
-
 @Mapper(componentModel = "spring")
-public interface VehiculeEquipementMapper {
+public interface IMapper {
+
+    @Mapping(target = "idVehicule",
+            source = "vehicule.idVehicule")
+
+    @Mapping(target = "immatriculationVehicule",
+            source = "vehicule.immatriculation")
+
+    MaintenanceDTO toDto(Maintenance maintenance);
+
 
     @Mapping(target = "idVehicule",
             source = "vehicule.idVehicule")
@@ -25,7 +34,6 @@ public interface VehiculeEquipementMapper {
 
     @Mapping(target = "equipementsVehicule",
             source = "vehicule.equipements")
-
     VehiculeEquipementDTO toDto(Vehicule vehicule, Equipement equipement);
 
     default String libelle(Equipement equipement) {

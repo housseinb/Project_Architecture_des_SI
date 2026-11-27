@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.tp_foyer.domain.Paiement;
 import tn.esprit.tp_foyer.service.IPaiementService;
+import tn.esprit.tp_foyer.web.dto.PaiementDTO;
 
 import java.util.List;
 
@@ -20,13 +21,22 @@ public class PaiementController {
     private final IPaiementService paiementService;
     @GetMapping
     @Operation(summary = "Lister les paiements")
-    public List<Paiement> findAll() {
-        return paiementService.findAll();
+    public List<PaiementDTO> findAll() {
+        return paiementService.findAll().stream().map(this::toDto).toList();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter un paiement")
-    public Paiement findById(@PathVariable Long id) {
-        return paiementService.findById(id);
+    public PaiementDTO findById(@PathVariable Long id) {
+        return toDto(paiementService.findById(id));
+    }
+
+    private PaiementDTO toDto(Paiement paiement) {
+        Long idContrat = paiement.getContrat() != null
+                ? paiement.getContrat().getIdContrat()
+                : null;
+
+        return new PaiementDTO(paiement.getIdPaiement(), paiement.getMontant(),
+                paiement.getDatePaiement(), paiement.getModePaiement(), idContrat);
     }
 }

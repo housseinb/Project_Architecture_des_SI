@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.tp_foyer.domain.Maintenance;
 import tn.esprit.tp_foyer.service.IMaintenanceService;
 import tn.esprit.tp_foyer.web.dto.MaintenanceDTO;
+import tn.esprit.tp_foyer.web.dto.MaintenanceRechercheDTO;
+import tn.esprit.tp_foyer.web.dto.MaintenanceResponseDTO;
 
 import java.util.List;
 
@@ -20,35 +22,36 @@ public class MaintenanceController {
     private final IMaintenanceService maintenanceService;
     @GetMapping
     @Operation(summary = "Lister les maintenances")
-    public List<Maintenance> findAll() {
-        return maintenanceService.findAll();
+    public List<MaintenanceResponseDTO> findAll() {
+        return maintenanceService.findAll().stream().map(this::toDto).toList();
+    }
+
+    @GetMapping("/vehicule/{idVehicule}")
+    @Operation(summary = "Lister les maintenances d'un véhicule")
+    public List<MaintenanceRechercheDTO> findMaintenancesByIdVehicule(
+            @PathVariable Long idVehicule) {
+        return maintenanceService.findMaintenancesByIdVehicule(idVehicule);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Consulter une maintenance")
-    public Maintenance findById(@PathVariable Long id) {
-        return maintenanceService.findById(id);
+    public MaintenanceResponseDTO findById(@PathVariable Long id) {
+        return toDto(maintenanceService.findById(id));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Créer une maintenance")
-    public Maintenance create(@RequestBody Maintenance maintenance) {
-        return maintenanceService.create(maintenance);
-    }
-
-    @PostMapping("/affectation")
-    @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Affecter une maintenance à un véhicule")
-    public MaintenanceDTO affecterMaintenanceAVehicule(
+    public MaintenanceDTO create(
             @Valid @RequestBody MaintenanceDTO dto) {
         return maintenanceService.affecterMaintenanceAVehicule(dto);
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "Modifier une maintenance")
-    public Maintenance update(@PathVariable Long id, @RequestBody Maintenance maintenance) {
-        return maintenanceService.update(id, maintenance);
+    public MaintenanceResponseDTO update(@PathVariable Long id,
+                                         @Valid @RequestBody MaintenanceDTO dto) {
+        return toDto(maintenanceService.update(id, dto));
     }
 
     @DeleteMapping("/{id}")
@@ -56,5 +59,15 @@ public class MaintenanceController {
     @Operation(summary = "Supprimer une maintenance")
     public void deleteById(@PathVariable Long id) {
         maintenanceService.deleteById(id);
+    }
+
+    private MaintenanceResponseDTO toDto(Maintenance maintenance) {
+        Long idVehicule = maintenance.getVehicule() != null
+                ? maintenance.getVehicule().getIdVehicule()
+                : null;
+
+        return new MaintenanceResponseDTO(maintenance.getIdMaintenance(),
+                maintenance.getDateDebut(), maintenance.getDateFin(),
+                maintenance.getDescription(), idVehicule);
     }
 }

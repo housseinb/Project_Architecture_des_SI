@@ -16,12 +16,12 @@ import java.util.List;
 @AllArgsConstructor
 public class VehiculeEquipementDTO {
 
-    @NotNull(message = "L'identifiant du véhicule est obligatoire")
+    @NotNull(message = "identifiant du véhicule est obligatoire")
     @Positive(message = "L'identifiant du véhicule doit être positif")
     private Long idVehicule;
 
-    @NotNull(message = "L'identifiant de l'équipement est obligatoire")
-    @Positive(message = "L'identifiant de l'équipement doit être positif")
+    @NotNull(message = "identifiant de l'équipement est obligatoire")
+    @Positive(message = "identifiant de l'équipement doit être positif")
     private Long idEquipement;
 
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
@@ -30,6 +30,6 @@ public class VehiculeEquipementDTO {
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private String libelleEquipement;
 
-    @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Libellés de tous les équipements du véhicule")
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "libellés de tous les équipements du véhicule")
     private List<String> equipementsVehicule;
 }

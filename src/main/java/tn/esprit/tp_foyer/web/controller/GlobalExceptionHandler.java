@@ -2,13 +2,14 @@ package tn.esprit.tp_foyer.web.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import tn.esprit.tp_foyer.exception.ResourceNotFoundException;
 
 import java.time.Instant;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestControllerAdvice
@@ -26,10 +27,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
-        Map<String, String> erreurs = new HashMap<>();
+        Map<String, String> erreurs = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
                 .forEach(err -> erreurs.put(err.getField(), err.getDefaultMessage()));
+        ex.getBindingResult().getGlobalErrors()
+                .forEach(err -> erreurs.put(errorKey(err), err.getDefaultMessage()));
         return ResponseEntity.badRequest().body(erreurs);
+    }
+
+    private String errorKey(ObjectError error) {
+        return error.getObjectName();
     }
 
     private ResponseEntity<ApiError> error(HttpStatus status, String message) {

@@ -1,6 +1,5 @@
 package tn.esprit.tp_foyer.web.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
@@ -23,25 +22,24 @@ public class MaintenanceDTO {
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Long idMaintenance;
 
-    @NotNull(message = "La date de début est obligatoire")
+    @NotNull(message = "la date de début est obligatoire")
     private LocalDate dateDebut;
 
     private LocalDate dateFin;
 
-    @NotBlank(message = "La description est obligatoire")
-    @Size(min = 5, max = 500, message = "La description doit contenir entre 5 et 500 caractères")
+    @NotBlank(message = "la description est obligatoire")
+    @Size(min = 5, max = 500, message = "la description doit contenir entre 5 et 500")
     private String description;
 
-    @NotNull(message = "L'identifiant du véhicule est obligatoire")
-    @Positive(message = "L'identifiant du véhicule doit être positif")
+    @NotNull(message = "identifiant du véhicule est obligatoire")
+    @Positive(message = "identifiant du véhicule doit être positif")
     private Long idVehicule;
 
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private String immatriculationVehicule;
 
-    @JsonIgnore
     @Schema(hidden = true)
-    @AssertTrue(message = "La date de fin ne peut pas être antérieure à la date de début")
+    @AssertTrue(message = "la date de fin ne peut pas être antérieure à la date de début")
     public boolean isPeriodeValide() {
         return dateFin == null || dateDebut == null || !dateFin.isBefore(dateDebut);
     }
