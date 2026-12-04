@@ -38,10 +38,17 @@ public class VehiculeController {
     }
 
     @GetMapping("/maintenance/{idMaintenance}")
-    @Operation(summary = "Lister les véhicules d'une maintenance")
+    @Operation(summary = "Lister les véhicules d'une maintenance avec JPQL")
     public List<VehiculeRechercheDTO> findVehiculesByIdMaintenance(
             @PathVariable Long idMaintenance) {
         return vehiculeService.findVehiculesByIdMaintenance(idMaintenance);
+    }
+
+    @GetMapping("/maintenance-sql/{idMaintenance}")
+    @Operation(summary = "Lister les véhicules d'une maintenance avec SQL natif")
+    public List<VehiculeRechercheDTO> findVehiculesByIdMaintenanceSql(
+            @PathVariable Long idMaintenance) {
+        return vehiculeService.findVehiculesByIdMaintenanceSql(idMaintenance);
     }
 
     @GetMapping("/{id}")

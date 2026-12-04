@@ -8,7 +8,7 @@ import tn.esprit.tp_foyer.web.dto.VehiculeRechercheDTO;
 import java.util.List;
 
 public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
-
+//jpql hya requette qui utilise les classe de java
     @Query("""
             SELECT DISTINCT new tn.esprit.tp_foyer.web.dto.VehiculeRechercheDTO(
                 v.idVehicule, v.immatriculation, v.marque, v.modele,
@@ -31,4 +31,12 @@ public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
             WHERE m.idMaintenance = :idMaintenance
             """)
     List<VehiculeRechercheDTO> findVehiculesByIdMaintenance(Long idMaintenance);
+//sql est une requette qui utilise directement les table de base de donner
+    @Query(value = """
+            SELECT v.*
+            FROM vehicule v
+            INNER JOIN maintenance m ON m.id_vehicule = v.id_vehicule
+            WHERE m.id_maintenance = :idMaintenance
+            """, nativeQuery = true)
+    List<Vehicule> findVehiculesByIdMaintenanceSql(Long idMaintenance);
 }

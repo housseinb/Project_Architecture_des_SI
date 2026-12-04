@@ -72,6 +72,18 @@ public class VehiculeServiceImpl implements IVehiculeService {
     }
 
     @Override
+    public List<VehiculeRechercheDTO> findVehiculesByIdMaintenanceSql(Long idMaintenance) {
+        if (!maintenanceRepository.existsById(idMaintenance)) {
+            throw new ResourceNotFoundException("Maintenance", idMaintenance);
+        }
+
+        return vehiculeRepository.findVehiculesByIdMaintenanceSql(idMaintenance)
+                .stream()
+                .map(this::toRechercheDto)
+                .toList();
+    }
+
+    @Override
     public Vehicule update(Long id, Vehicule vehicule) {
         validate(vehicule);
         Vehicule existing = findById(id);
@@ -99,7 +111,6 @@ public class VehiculeServiceImpl implements IVehiculeService {
         agence.ajouterVehicule(vehicule);
         return vehiculeRepository.save(vehicule);
     }
-//----------
     @Override
     @Transactional
     public VehiculeEquipementDTO affecterEquipementAVehicule(VehiculeEquipementDTO dto) {
@@ -141,5 +152,16 @@ public class VehiculeServiceImpl implements IVehiculeService {
         }
 
         return vehicule;
+    }
+
+    private VehiculeRechercheDTO toRechercheDto(Vehicule vehicule) {
+        return new VehiculeRechercheDTO(
+                vehicule.getIdVehicule(),
+                vehicule.getImmatriculation(),
+                vehicule.getMarque(),
+                vehicule.getModele(),
+                vehicule.getCategorie(),
+                vehicule.getTarifJournalier(),
+                vehicule.getStatut());
     }
 }

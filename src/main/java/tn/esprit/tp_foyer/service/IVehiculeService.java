@@ -17,6 +17,8 @@ public interface IVehiculeService {
 
     List<VehiculeRechercheDTO> findVehiculesByIdMaintenance(Long idMaintenance);
 
+    List<VehiculeRechercheDTO> findVehiculesByIdMaintenanceSql(Long idMaintenance);
+
     Vehicule update(Long id, Vehicule vehicule);
     Vehicule update(Long id, VehiculeRequestDTO dto);
 

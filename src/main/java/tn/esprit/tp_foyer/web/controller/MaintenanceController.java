@@ -27,7 +27,7 @@ public class MaintenanceController {
     }
 
     @GetMapping("/vehicule/{idVehicule}")
-    @Operation(summary = "Lister les maintenances d'un véhicule")
+    @Operation(summary = "Lister les maintenances d'un véhicule avec JPQL")
     public List<MaintenanceRechercheDTO> findMaintenancesByIdVehicule(
             @PathVariable Long idVehicule) {
         return maintenanceService.findMaintenancesByIdVehicule(idVehicule);
